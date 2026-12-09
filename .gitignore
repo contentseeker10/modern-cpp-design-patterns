@@ -1,3 +1,6 @@
 # Custom
-refs/
+references/
 
+# Agents
+.agents/
+skills-lock.json

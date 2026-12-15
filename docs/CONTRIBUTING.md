@@ -41,7 +41,7 @@ patterns/
 
 Every implementation must live inside the `mpatterns` root namespace using the flat pattern/approach convention:
 
-- `mpatterns::<pattern>::gof`
+- `mpatterns::<pattern>::dynamic`
 - `mpatterns::<pattern>::policy`
 - `mpatterns::<pattern>::crtp`
 - `mpatterns::<pattern>::deducing_this`

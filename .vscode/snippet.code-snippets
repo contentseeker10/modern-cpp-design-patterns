@@ -1,0 +1,18 @@
+{
+  "Authorship comment": {
+    "prefix": "author",
+	"scope": "cpp",
+    "body": [
+      "/*",
+      " * Modern C++ Design Patterns",
+      " * $CURRENT_MONTH_NAME $CURRENT_YEAR",
+      " * ",
+      " * Author: $name",
+      " * ",
+      " * Link to repository: ",
+      " * https://github.com/contentseeker10/modern-cpp-design-patterns",
+      "*/"
+    ],
+    "description": "Use when adding new code files to repository"
+  }
+}

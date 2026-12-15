@@ -4,3 +4,7 @@ references/
 # Agents
 .agents/
 skills-lock.json
+
+# Build
+out/
+build/

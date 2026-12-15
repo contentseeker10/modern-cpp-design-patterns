@@ -49,13 +49,16 @@ function(add_pattern category name)
     if(EXISTS "${dir}/${name}_test.cpp")
         add_executable(${name}_test "${dir}/${name}_test.cpp")
         target_link_libraries(${name}_test PRIVATE GTest::gtest_main)
+        target_include_directories(${name}_test PRIVATE "${CMAKE_CURRENT_SOURCE_DIR}")
         gtest_discover_tests(${name}_test)
     endif()
 
     if(EXISTS "${dir}/${name}_benchmark.cpp")
         add_executable(${name}_benchmark "${dir}/${name}_benchmark.cpp")
         target_link_libraries(${name}_benchmark PRIVATE benchmark::benchmark_main)
+        target_include_directories(${name}_benchmark PRIVATE "${CMAKE_CURRENT_SOURCE_DIR}")
     endif()
+
 endfunction()
 
 add_pattern(behavioral strategy)

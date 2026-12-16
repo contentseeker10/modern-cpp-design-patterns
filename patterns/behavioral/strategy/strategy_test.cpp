@@ -87,28 +87,54 @@ namespace mpatterns::strategy
         class StrategyCRTPTest : public StrategyTest {};
 
         TEST_F(StrategyCRTPTest, OpenGLMatchesExpected) {
-            GraphicsRenderer<OpenGLStrategy> gr(shapes_, OpenGLStrategy());
+            GraphicsRenderer gr(shapes_, OpenGLStrategy());
             EXPECT_EQ(gr.do_render(), expected(shapes_, kOpenGLTag));
         }
 
         TEST_F(StrategyCRTPTest, DirectXMatchesExpected) {
-            GraphicsRenderer<DirectXStrategy> gr(shapes_, DirectXStrategy());
+            GraphicsRenderer gr(shapes_, DirectXStrategy());
             EXPECT_EQ(gr.do_render(), expected(shapes_, kDirectXTag));
         }
 
         TEST_F(StrategyCRTPTest, VulkanMatchesExpected) {
-            GraphicsRenderer<VulkanStrategy> gr(shapes_, VulkanStrategy());
+            GraphicsRenderer gr(shapes_, VulkanStrategy());
             EXPECT_EQ(gr.do_render(), expected(shapes_, kVulkanTag));
         }
 
         TEST_F(StrategyCRTPTest, ResultDoesNotChange) {
-            GraphicsRenderer<OpenGLStrategy> gr(shapes_, OpenGLStrategy());
+            GraphicsRenderer gr(shapes_, OpenGLStrategy());
             auto fst = gr.do_render();
             auto snd = gr.do_render();
             EXPECT_EQ(fst, snd);
         }
     } // namespace crtp
     
+    namespace deducing_this
+    {
+        class StrategyDeducingThisTest : public StrategyTest {};
+
+        TEST_F(StrategyDeducingThisTest, OpenGLMatchesExpected) {
+            GraphicsRenderer gr(shapes_, OpenGLStrategy());
+            EXPECT_EQ(gr.do_render(), expected(shapes_, kOpenGLTag));
+        }
+
+        TEST_F(StrategyDeducingThisTest, DirectXMatchesExpected) {
+            GraphicsRenderer gr(shapes_, DirectXStrategy());
+            EXPECT_EQ(gr.do_render(), expected(shapes_, kDirectXTag));
+        }
+
+        TEST_F(StrategyDeducingThisTest, VulkanMatchesExpected) {
+            GraphicsRenderer gr(shapes_, VulkanStrategy());
+            EXPECT_EQ(gr.do_render(), expected(shapes_, kVulkanTag));
+        }
+
+        TEST_F(StrategyDeducingThisTest, ResultDoesNotChange) {
+            GraphicsRenderer gr(shapes_, OpenGLStrategy());
+            auto fst = gr.do_render();
+            auto snd = gr.do_render();
+            EXPECT_EQ(fst, snd);
+        }
+    } // namespace deducing_this
     
 } // namespace mpatterns::strategy
 

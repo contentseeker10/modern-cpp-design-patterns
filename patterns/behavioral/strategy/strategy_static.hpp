@@ -22,7 +22,7 @@
 /* 
  * Pattern: Strategy
  * Category: Behavioral
- * Approach: Static (CRTP with policy and concept)
+ * Approach: Static (CRTP)
  * 
  * Case scenario: 
  * Game engine graphics renderer requires different graphics frameworks.
@@ -93,3 +93,75 @@ namespace mpatterns::strategy::crtp
     };
 } // namespace mpatterns::strategy::crtp
 
+/* 
+ * Pattern: Strategy
+ * Category: Behavioral
+ * Approach: Static (deducing this)
+ * 
+ * Case scenario: 
+ * Game engine graphics renderer requires different graphics frameworks.
+*/
+namespace mpatterns::strategy::deducing_this
+{
+    /* Base class */
+    class RenderStrategy {
+    public:
+        RenderStrategy()  = default;
+
+        RenderStrategy(const RenderStrategy&)            = default;
+        RenderStrategy& operator=(const RenderStrategy&) = default;
+        RenderStrategy(RenderStrategy&&)                 = default;
+        RenderStrategy& operator=(RenderStrategy&&)      = default;
+
+        [[nodiscard]] std::uint64_t render(this const auto& self, Shape shape) noexcept {
+            return self.render_impl(shape);
+        }
+    protected:
+        ~RenderStrategy() = default;
+    };
+
+    /* Concrete class 1 */
+    class OpenGLStrategy : public RenderStrategy {
+    public:
+        std::uint64_t render_impl(Shape shape) const noexcept { 
+            return misc::work(shape.data, kOpenGLTag); 
+        }
+    };
+
+    /* Concrete class 2 */
+    class DirectXStrategy : public RenderStrategy {
+    public:
+        std::uint64_t render_impl(Shape shape) const noexcept { 
+            return misc::work(shape.data, kDirectXTag); 
+        }
+    };
+
+    /* Concrete class 3 */
+    class VulkanStrategy : public RenderStrategy {
+    public:
+        std::uint64_t render_impl(Shape shape) const noexcept { 
+            return misc::work(shape.data, kVulkanTag); 
+        }
+    };
+
+    /* Context class */
+    template <typename RStrategy>
+        requires std::derived_from<RStrategy, RenderStrategy>
+    class GraphicsRenderer {
+    public:
+        explicit GraphicsRenderer(std::vector<Shape> shapes, RStrategy render_strategy = {})
+        : shapes_{std::move(shapes)}, render_strategy_{std::move(render_strategy)} 
+        {}
+
+        [[nodiscard]] std::uint64_t do_render() const noexcept { 
+            std::uint64_t result {};
+            for (const auto& sh : shapes_) { 
+                result += render_strategy_.render(sh); 
+            }
+            return result;
+        }
+    private:
+        std::vector<Shape> shapes_;
+        RStrategy render_strategy_;
+    };
+} // namespace mpatterns::strategy::deducing_this

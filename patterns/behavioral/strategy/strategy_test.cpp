@@ -11,6 +11,7 @@
 #include "strategy_dynamic.hpp"
 #include "strategy_static.hpp"
 #include "strategy_functional.hpp"
+#include "strategy_closed_variant.hpp"
 
 #include <gtest/gtest.h>
 
@@ -198,6 +199,41 @@ namespace mpatterns::strategy
         }
     } // namespace functional
 
+    namespace closed_variant
+    {
+        class StrategyClosedVariantTest : public StrategyTest {};
+
+        TEST_F(StrategyClosedVariantTest, OpenGLMatchesExpected) {
+            GraphicsRenderer gr(shapes_, OpenGLStrategy());
+            EXPECT_EQ(gr.do_render(), expected(shapes_, kOpenGLTag));
+        }
+    
+        TEST_F(StrategyClosedVariantTest, DirectXMatchesExpected) {
+            GraphicsRenderer gr(shapes_, DirectXStrategy());
+            EXPECT_EQ(gr.do_render(), expected(shapes_, kDirectXTag));
+        }
+    
+        TEST_F(StrategyClosedVariantTest, VulkanMatchesExpected) {
+            GraphicsRenderer gr(shapes_, VulkanStrategy());
+            EXPECT_EQ(gr.do_render(), expected(shapes_, kVulkanTag));
+        }
+
+        TEST_F(StrategyClosedVariantTest, SwitchesStrategyAtRuntime) {
+            GraphicsRenderer gr(shapes_, OpenGLStrategy());
+            EXPECT_EQ(gr.do_render(), expected(shapes_, kOpenGLTag));
+            gr.change_strategy(DirectXStrategy());
+            EXPECT_EQ(gr.do_render(), expected(shapes_, kDirectXTag));
+        }
+
+        TEST_F(StrategyClosedVariantTest, ResultDoesNotChange) {
+            GraphicsRenderer gr(shapes_, OpenGLStrategy());
+            auto fst = gr.do_render();
+            auto snd = gr.do_render();
+            EXPECT_EQ(fst, snd);
+        }
+    } // namespace closed_variant
+    
+
     TEST_F(StrategyTest, ResultOfDynamicSameAsStaticPolicy) {
         dynamic::GraphicsRenderer dgr(shapes_, std::make_unique<dynamic::OpenGLStrategy>());
         policy::GraphicsRenderer sgr(shapes_, policy::OpenGLStrategy());
@@ -219,6 +255,12 @@ namespace mpatterns::strategy
     TEST_F(StrategyTest, ResultOfDynamicSameAsFunctional) {
         dynamic::GraphicsRenderer dgr(shapes_, std::make_unique<dynamic::OpenGLStrategy>());
         functional::GraphicsRenderer fgr(shapes_, functional::OpenGLStrategy());
+        EXPECT_EQ(dgr.do_render(), fgr.do_render());
+    }
+
+    TEST_F(StrategyTest, ResultOfDynamicSameAsClosedVariant) {
+        dynamic::GraphicsRenderer dgr(shapes_, std::make_unique<dynamic::OpenGLStrategy>());
+        closed_variant::GraphicsRenderer fgr(shapes_, closed_variant::OpenGLStrategy());
         EXPECT_EQ(dgr.do_render(), fgr.do_render());
     }
     

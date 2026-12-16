@@ -9,6 +9,7 @@
 */
 
 #include "strategy_dynamic.hpp"
+#include "strategy_static.hpp"
 
 #include <gtest/gtest.h>
 
@@ -23,7 +24,7 @@ namespace mpatterns::strategy
     {
         /* Standard, expected in this case scenario */
         /* Guarantees that all approaches have same algorithm and result */
-        std::uint64_t expected(std::span<Shape> shapes, std::uint64_t tag) {
+        std::uint64_t expected(std::span<const Shape> shapes, std::uint64_t tag) {
             std::uint64_t acc {};
             for (const auto& s : shapes) {
                 acc += misc::work(s.data, tag);
@@ -32,15 +33,23 @@ namespace mpatterns::strategy
         }
     } // namespace
 
+    /* Configuration for Strategy test suite */
+    class StrategyTest : public testing::Test {
+    protected:
+        StrategyTest() : shapes_{ 1, 2, 3, 4, 5 } {}
+        std::vector<Shape> shapes_;
+    };
+
+    TEST_F(StrategyTest, ResultOfDynamicSameAsStatic) {
+        dynamic::GraphicsRenderer dgr(shapes_, std::make_unique<dynamic::OpenGLStrategy>());
+        crtp::GraphicsRenderer sgr(shapes_, crtp::OpenGLStrategy());
+        EXPECT_EQ(dgr.do_render(), sgr.do_render());
+    }
     
     namespace dynamic
     {
         /* Configuration for Strategy Dynamic test suite */
-        class StrategyDynamicTest : public testing::Test {
-        protected:
-            StrategyDynamicTest() : shapes_{ 1, 2, 3, 4, 5 } {}
-            std::vector<Shape> shapes_;
-        };
+        class StrategyDynamicTest : public StrategyTest {};
 
         TEST_F(StrategyDynamicTest, OpenGLMatchesExpected) {
             GraphicsRenderer gr(shapes_, std::make_unique<OpenGLStrategy>());
@@ -71,6 +80,35 @@ namespace mpatterns::strategy
             EXPECT_EQ(fst, snd);
         }
     } // namespace dynamic
+
+    namespace crtp
+    {
+        /* Configuration for Strategy CRTP test suite */
+        class StrategyCRTPTest : public StrategyTest {};
+
+        TEST_F(StrategyCRTPTest, OpenGLMatchesExpected) {
+            GraphicsRenderer<OpenGLStrategy> gr(shapes_, OpenGLStrategy());
+            EXPECT_EQ(gr.do_render(), expected(shapes_, kOpenGLTag));
+        }
+
+        TEST_F(StrategyCRTPTest, DirectXMatchesExpected) {
+            GraphicsRenderer<DirectXStrategy> gr(shapes_, DirectXStrategy());
+            EXPECT_EQ(gr.do_render(), expected(shapes_, kDirectXTag));
+        }
+
+        TEST_F(StrategyCRTPTest, VulkanMatchesExpected) {
+            GraphicsRenderer<VulkanStrategy> gr(shapes_, VulkanStrategy());
+            EXPECT_EQ(gr.do_render(), expected(shapes_, kVulkanTag));
+        }
+
+        TEST_F(StrategyCRTPTest, ResultDoesNotChange) {
+            GraphicsRenderer<OpenGLStrategy> gr(shapes_, OpenGLStrategy());
+            auto fst = gr.do_render();
+            auto snd = gr.do_render();
+            EXPECT_EQ(fst, snd);
+        }
+    } // namespace crtp
+    
     
 } // namespace mpatterns::strategy
 

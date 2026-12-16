@@ -14,5 +14,19 @@
       "*/"
     ],
     "description": "Use when adding new code files to repository"
+  },
+  "Pattern's namespace description": {
+    "prefix": "pnmsp",
+    "description": "Use when introduce new approach to pattern before namespace",
+    "body": [
+      "/* ",
+      " * Pattern: $name",
+      " * Category: $category",
+      " * Approach: $approach ($subtype)",
+      " * ",
+      " * Case scenario: ",
+      " * $scenario",
+      "*/"
+    ]
   }
 }

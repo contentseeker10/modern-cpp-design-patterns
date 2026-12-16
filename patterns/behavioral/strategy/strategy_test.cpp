@@ -10,6 +10,7 @@
 
 #include "strategy_dynamic.hpp"
 #include "strategy_static.hpp"
+#include "strategy_functional.hpp"
 
 #include <gtest/gtest.h>
 
@@ -101,7 +102,6 @@ namespace mpatterns::strategy
             EXPECT_EQ(fst, snd);
         }
     } // namespace policy
-    
 
     namespace crtp
     {
@@ -158,6 +158,46 @@ namespace mpatterns::strategy
         }
     } // namespace deducing_this
 
+    namespace functional
+    {
+        class StrategyFunctionalTest : public StrategyTest {};
+
+        TEST_F(StrategyFunctionalTest, OpenGLMatchesExpected) {
+            GraphicsRenderer gr(shapes_, OpenGLStrategy());
+            EXPECT_EQ(gr.do_render(), expected(shapes_, kOpenGLTag));
+        }
+    
+        TEST_F(StrategyFunctionalTest, DirectXMatchesExpected) {
+            GraphicsRenderer gr(shapes_, DirectXStrategy());
+            EXPECT_EQ(gr.do_render(), expected(shapes_, kDirectXTag));
+        }
+    
+        TEST_F(StrategyFunctionalTest, VulkanMatchesExpected) {
+            GraphicsRenderer gr(shapes_, VulkanStrategy());
+            EXPECT_EQ(gr.do_render(), expected(shapes_, kVulkanTag));
+        }
+
+        TEST_F(StrategyFunctionalTest, SwitchesStrategyAtRuntime) {
+            GraphicsRenderer gr(shapes_, OpenGLStrategy());
+            EXPECT_EQ(gr.do_render(), expected(shapes_, kOpenGLTag));
+            gr.change_strategy(DirectXStrategy());
+            EXPECT_EQ(gr.do_render(), expected(shapes_, kDirectXTag));
+        }
+
+        TEST_F(StrategyFunctionalTest, ResultDoesNotChange) {
+            GraphicsRenderer gr(shapes_, OpenGLStrategy());
+            auto fst = gr.do_render();
+            auto snd = gr.do_render();
+            EXPECT_EQ(fst, snd);
+        }
+
+        TEST_F(StrategyFunctionalTest, LambdaAsStrategy) {
+            auto opengl_lambda = [](Shape s) noexcept { return misc::work(s.data, kOpenGLTag); };
+            GraphicsRenderer gr(shapes_, opengl_lambda);
+            EXPECT_EQ(gr.do_render(), expected(shapes_, kOpenGLTag));
+        }
+    } // namespace functional
+
     TEST_F(StrategyTest, ResultOfDynamicSameAsStaticPolicy) {
         dynamic::GraphicsRenderer dgr(shapes_, std::make_unique<dynamic::OpenGLStrategy>());
         policy::GraphicsRenderer sgr(shapes_, policy::OpenGLStrategy());
@@ -174,6 +214,12 @@ namespace mpatterns::strategy
         dynamic::GraphicsRenderer dgr(shapes_, std::make_unique<dynamic::OpenGLStrategy>());
         deducing_this::GraphicsRenderer sgr(shapes_, deducing_this::OpenGLStrategy());
         EXPECT_EQ(dgr.do_render(), sgr.do_render());
+    }
+
+    TEST_F(StrategyTest, ResultOfDynamicSameAsFunctional) {
+        dynamic::GraphicsRenderer dgr(shapes_, std::make_unique<dynamic::OpenGLStrategy>());
+        functional::GraphicsRenderer fgr(shapes_, functional::OpenGLStrategy());
+        EXPECT_EQ(dgr.do_render(), fgr.do_render());
     }
     
 } // namespace mpatterns::strategy

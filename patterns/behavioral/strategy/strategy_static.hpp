@@ -22,6 +22,67 @@
 /* 
  * Pattern: Strategy
  * Category: Behavioral
+ * Approach: Static (policy with concept)
+ * 
+ * Case scenario: 
+ * Game engine graphics renderer requires different graphics frameworks.
+*/
+namespace mpatterns::strategy::policy
+{
+    /* Concrete class 1 */
+    class OpenGLStrategy {
+    public:
+        std::uint64_t render(Shape shape) const noexcept { 
+            return misc::work(shape.data, kOpenGLTag); 
+        }
+    };
+
+    /* Concrete class 2 */
+    class DirectXStrategy {
+    public:
+        std::uint64_t render(Shape shape) const noexcept { 
+            return misc::work(shape.data, kDirectXTag); 
+        }
+    };
+
+    /* Concrete class 3 */
+    class VulkanStrategy {
+    public:
+        std::uint64_t render(Shape shape) const noexcept { 
+            return misc::work(shape.data, kVulkanTag); 
+        }
+    };
+
+    template <typename T>
+    concept RenderPolicy = requires(const T obj, Shape s) {
+        { obj.render(s) } noexcept -> std::convertible_to<std::uint64_t>;
+    };
+
+    /* Context class */
+    template <RenderPolicy RStrategy>
+    class GraphicsRenderer {
+    public:
+        explicit GraphicsRenderer(std::vector<Shape> shapes, RStrategy render_strategy = {})
+        : shapes_{std::move(shapes)}, render_strategy_{std::move(render_strategy)} 
+        {}
+
+        [[nodiscard]] std::uint64_t do_render() const noexcept { 
+            std::uint64_t result {};
+            for (const auto& sh : shapes_) { 
+                result += render_strategy_.render(sh); 
+            } 
+            return result;
+        }
+    private:
+        std::vector<Shape> shapes_;
+        RStrategy render_strategy_;
+    };
+} // namespace mpatterns::strategy::policy
+
+
+/* 
+ * Pattern: Strategy
+ * Category: Behavioral
  * Approach: Static (CRTP)
  * 
  * Case scenario: 

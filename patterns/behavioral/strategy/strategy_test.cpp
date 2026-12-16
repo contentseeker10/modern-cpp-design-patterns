@@ -39,12 +39,6 @@ namespace mpatterns::strategy
         StrategyTest() : shapes_{ 1, 2, 3, 4, 5 } {}
         std::vector<Shape> shapes_;
     };
-
-    TEST_F(StrategyTest, ResultOfDynamicSameAsStatic) {
-        dynamic::GraphicsRenderer dgr(shapes_, std::make_unique<dynamic::OpenGLStrategy>());
-        crtp::GraphicsRenderer sgr(shapes_, crtp::OpenGLStrategy());
-        EXPECT_EQ(dgr.do_render(), sgr.do_render());
-    }
     
     namespace dynamic
     {
@@ -80,6 +74,34 @@ namespace mpatterns::strategy
             EXPECT_EQ(fst, snd);
         }
     } // namespace dynamic
+
+    namespace policy
+    {
+        class StrategyPolicyTest : public StrategyTest {};
+
+        TEST_F(StrategyPolicyTest, OpenGLMatchesExpected) {
+            GraphicsRenderer gr(shapes_, OpenGLStrategy());
+            EXPECT_EQ(gr.do_render(), expected(shapes_, kOpenGLTag));
+        }
+
+        TEST_F(StrategyPolicyTest, DirectXMatchesExpected) {
+            GraphicsRenderer gr(shapes_, DirectXStrategy());
+            EXPECT_EQ(gr.do_render(), expected(shapes_, kDirectXTag));
+        }
+
+        TEST_F(StrategyPolicyTest, VulkanMatchesExpected) {
+            GraphicsRenderer gr(shapes_, VulkanStrategy());
+            EXPECT_EQ(gr.do_render(), expected(shapes_, kVulkanTag));
+        }
+
+        TEST_F(StrategyPolicyTest, ResultDoesNotChange) {
+            GraphicsRenderer<OpenGLStrategy> gr(shapes_, OpenGLStrategy());
+            auto fst = gr.do_render();
+            auto snd = gr.do_render();
+            EXPECT_EQ(fst, snd);
+        }
+    } // namespace policy
+    
 
     namespace crtp
     {
@@ -135,6 +157,24 @@ namespace mpatterns::strategy
             EXPECT_EQ(fst, snd);
         }
     } // namespace deducing_this
+
+    TEST_F(StrategyTest, ResultOfDynamicSameAsStaticPolicy) {
+        dynamic::GraphicsRenderer dgr(shapes_, std::make_unique<dynamic::OpenGLStrategy>());
+        policy::GraphicsRenderer sgr(shapes_, policy::OpenGLStrategy());
+        EXPECT_EQ(dgr.do_render(), sgr.do_render());
+    }
+
+    TEST_F(StrategyTest, ResultOfDynamicSameAsStaticCRTP) {
+        dynamic::GraphicsRenderer dgr(shapes_, std::make_unique<dynamic::OpenGLStrategy>());
+        crtp::GraphicsRenderer sgr(shapes_, crtp::OpenGLStrategy());
+        EXPECT_EQ(dgr.do_render(), sgr.do_render());
+    }
+
+    TEST_F(StrategyTest, ResultOfDynamicSameAsStaticDeducingThis) {
+        dynamic::GraphicsRenderer dgr(shapes_, std::make_unique<dynamic::OpenGLStrategy>());
+        deducing_this::GraphicsRenderer sgr(shapes_, deducing_this::OpenGLStrategy());
+        EXPECT_EQ(dgr.do_render(), sgr.do_render());
+    }
     
 } // namespace mpatterns::strategy
 

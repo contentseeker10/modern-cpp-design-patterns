@@ -8,19 +8,23 @@
  * https://github.com/contentseeker10/modern-cpp-design-patterns
 */
 
+#include "strategy_common.hpp"
+
 #include "strategy_dynamic.hpp"
 #include "strategy_static.hpp"
 #include "strategy_closed_variant.hpp"
 #include "strategy_functional.hpp"
 
-#include <benchmark/benchmark.h>
+#include <benchmark/state.h>
+#include <benchmark/utils.h>
+#include <benchmark/registration.h>
 
 #include <cstddef>
 #include <cstdint>
 #include <memory>
 #include <vector>
 
-#if defined(_MSC_VER)
+#ifdef _MSC_VER
     #define MPATTERNS_NOINLINE __declspec(noinline)
 #else
     #define MPATTERNS_NOINLINE __attribute__((noinline))
@@ -69,7 +73,7 @@ namespace mpatterns::strategy
 
         /* --- Render benchmarks (10 000 shapes per call) --- */
 
-        void BM_Render_Dynamic(benchmark::State& state) {
+        void bm_render_dynamic(benchmark::State& state) {
             dynamic::GraphicsRenderer gr(make_shapes(kRenderShapeCount), make_dynamic_strategy(0));
             for (auto _ : state) {
                 auto* ptr = &gr;
@@ -80,8 +84,8 @@ namespace mpatterns::strategy
             state.SetItemsProcessed(state.iterations() * static_cast<std::int64_t>(kRenderShapeCount));
         }
 
-        void BM_Render_StaticPolicy(benchmark::State& state) {
-            policy::GraphicsRenderer gr(make_shapes(kRenderShapeCount), policy::OpenGLStrategy{});
+        void bm_render_static_policy(benchmark::State& state) {
+            policy::GraphicsRenderer gr(make_shapes(kRenderShapeCount), policy::OpenGLStrategy());
             for (auto _ : state) {
                 auto* ptr = &gr;
                 benchmark::DoNotOptimize(ptr);
@@ -91,8 +95,8 @@ namespace mpatterns::strategy
             state.SetItemsProcessed(state.iterations() * static_cast<std::int64_t>(kRenderShapeCount));
         }
 
-        void BM_Render_StaticCRTP(benchmark::State& state) {
-            crtp::GraphicsRenderer gr(make_shapes(kRenderShapeCount), crtp::OpenGLStrategy{});
+        void bm_render_static_crtp(benchmark::State& state) {
+            crtp::GraphicsRenderer gr(make_shapes(kRenderShapeCount), crtp::OpenGLStrategy());
             for (auto _ : state) {
                 auto* ptr = &gr;
                 benchmark::DoNotOptimize(ptr);
@@ -102,8 +106,8 @@ namespace mpatterns::strategy
             state.SetItemsProcessed(state.iterations() * static_cast<std::int64_t>(kRenderShapeCount));
         }
 
-        void BM_Render_StaticDeducingThis(benchmark::State& state) {
-            deducing_this::GraphicsRenderer gr(make_shapes(kRenderShapeCount), deducing_this::OpenGLStrategy{});
+        void bm_render_static_deducing_this(benchmark::State& state) {
+            deducing_this::GraphicsRenderer gr(make_shapes(kRenderShapeCount), deducing_this::OpenGLStrategy());
             for (auto _ : state) {
                 auto* ptr = &gr;
                 benchmark::DoNotOptimize(ptr);
@@ -113,7 +117,7 @@ namespace mpatterns::strategy
             state.SetItemsProcessed(state.iterations() * static_cast<std::int64_t>(kRenderShapeCount));
         }
 
-        void BM_Render_ClosedVariant(benchmark::State& state) {
+        void bm_render_closed_variant(benchmark::State& state) {
             closed_variant::GraphicsRenderer gr(make_shapes(kRenderShapeCount), make_variant_strategy(0));
             for (auto _ : state) {
                 auto* ptr = &gr;
@@ -124,7 +128,7 @@ namespace mpatterns::strategy
             state.SetItemsProcessed(state.iterations() * static_cast<std::int64_t>(kRenderShapeCount));
         }
 
-        void BM_Render_Functional(benchmark::State& state) {
+        void bm_render_functional(benchmark::State& state) {
             functional::GraphicsRenderer gr(make_shapes(kRenderShapeCount), make_functional_strategy(0));
             for (auto _ : state) {
                 auto* ptr = &gr;
@@ -137,7 +141,7 @@ namespace mpatterns::strategy
 
         /* --- Runtime strategy switch + render benchmarks (64 shapes per call) --- */
 
-        void BM_Switch_Dynamic(benchmark::State& state) {
+        void bm_switch_dynamic(benchmark::State& state) {
             dynamic::GraphicsRenderer gr(make_shapes(kSwitchShapeCount), make_dynamic_strategy(0));
             std::size_t step = 1;
             for (auto _ : state) {
@@ -147,7 +151,7 @@ namespace mpatterns::strategy
             }
         }
 
-        void BM_Switch_ClosedVariant(benchmark::State& state) {
+        void bm_switch_closed_variant(benchmark::State& state) {
             closed_variant::GraphicsRenderer gr(make_shapes(kSwitchShapeCount), make_variant_strategy(0));
             std::size_t step = 1;
             for (auto _ : state) {
@@ -157,7 +161,7 @@ namespace mpatterns::strategy
             }
         }
 
-        void BM_Switch_Functional(benchmark::State& state) {
+        void bm_switch_functional(benchmark::State& state) {
             functional::GraphicsRenderer gr(make_shapes(kSwitchShapeCount), make_functional_strategy(0));
             std::size_t step = 1;
             for (auto _ : state) {
@@ -167,15 +171,17 @@ namespace mpatterns::strategy
             }
         }
 
-        BENCHMARK(BM_Render_Dynamic);
-        BENCHMARK(BM_Render_StaticPolicy);
-        BENCHMARK(BM_Render_StaticCRTP);
-        BENCHMARK(BM_Render_StaticDeducingThis);
-        BENCHMARK(BM_Render_ClosedVariant);
-        BENCHMARK(BM_Render_Functional);
+        // NOLINTBEGIN(bugprone-throwing-static-initialization)
+        BENCHMARK(bm_render_dynamic);
+        BENCHMARK(bm_render_static_policy);
+        BENCHMARK(bm_render_static_crtp);
+        BENCHMARK(bm_render_static_deducing_this);
+        BENCHMARK(bm_render_closed_variant);
+        BENCHMARK(bm_render_functional);
 
-        BENCHMARK(BM_Switch_Dynamic);
-        BENCHMARK(BM_Switch_ClosedVariant);
-        BENCHMARK(BM_Switch_Functional);
+        BENCHMARK(bm_switch_dynamic);
+        BENCHMARK(bm_switch_closed_variant);
+        BENCHMARK(bm_switch_functional);
+        // NOLINTEND(bugprone-throwing-static-initialization)
     } // namespace
 } // namespace mpatterns::strategy

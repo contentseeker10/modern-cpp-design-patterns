@@ -47,7 +47,7 @@ namespace mpatterns::strategy::dynamic
     /* Concrete class 1 */
     class OpenGLStrategy : public RenderStrategy {
     public:
-        std::uint64_t render(Shape shape) const noexcept override { 
+        [[nodiscard]] std::uint64_t render(Shape shape) const noexcept override { 
             return misc::work(shape.data, kOpenGLTag); 
         }
     };
@@ -55,7 +55,7 @@ namespace mpatterns::strategy::dynamic
     /* Concrete class 2 */
     class DirectXStrategy : public RenderStrategy {
     public:
-        std::uint64_t render(Shape shape) const noexcept override { 
+        [[nodiscard]] std::uint64_t render(Shape shape) const noexcept override { 
             return misc::work(shape.data, kDirectXTag); 
         }
     };
@@ -63,7 +63,7 @@ namespace mpatterns::strategy::dynamic
     /* Concrete class 3 */
     class VulkanStrategy : public RenderStrategy {
     public:
-        std::uint64_t render(Shape shape) const noexcept override { 
+        [[nodiscard]] std::uint64_t render(Shape shape) const noexcept override { 
             return misc::work(shape.data, kVulkanTag); 
         }
     };

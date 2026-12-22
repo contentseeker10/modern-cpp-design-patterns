@@ -49,13 +49,13 @@ namespace mpatterns::strategy::closed_variant
 
     /* Operation of render for concrete classes */
     struct RenderVisitor {
-        std::uint64_t operator()(Shape shape, const OpenGLStrategy&) const noexcept { 
+        std::uint64_t operator()(Shape shape, const OpenGLStrategy& /*render_strategy*/) const noexcept { 
             return misc::work(shape.data, kOpenGLTag); 
         }
-        std::uint64_t operator()(Shape shape, const DirectXStrategy&) const noexcept {
+        std::uint64_t operator()(Shape shape, const DirectXStrategy& /*render_strategy*/) const noexcept {
             return misc::work(shape.data, kDirectXTag); 
         }
-        std::uint64_t operator()(Shape shape, const VulkanStrategy&) const noexcept {
+        std::uint64_t operator()(Shape shape, const VulkanStrategy& /*render_strategy*/) const noexcept {
             return misc::work(shape.data, kVulkanTag); 
         }
     };
@@ -68,12 +68,15 @@ namespace mpatterns::strategy::closed_variant
     public:
 
         explicit GraphicsRenderer(std::vector<Shape> shapes, RenderStrategy render_strategy)
-        : shapes_{std::move(shapes)}, render_strategy_{std::move(render_strategy)}
+        : shapes_{std::move(shapes)}, render_strategy_{render_strategy}
         {}
 
-        [[nodiscard]] std::uint64_t do_render() const noexcept {
+        // NOTE: If the visitor is not implemented for the current variant type - **compilation error**.
+        // NOTE: But if during variant's inner type changing it throws - we get `std::bad_variant_access`.
+        // NOTE: So **Closed variant** is the only approach where `do_render()` isn't marked `noexcept`.
+        [[nodiscard]] std::uint64_t do_render() const {
             return std::visit([this](const auto& st) noexcept {
-                RenderVisitor rv;
+                const RenderVisitor rv;
                 std::uint64_t result {};
                 for (const auto& sh : shapes_) {
                     result += rv(sh, st);
@@ -83,7 +86,7 @@ namespace mpatterns::strategy::closed_variant
         }
 
         void change_strategy(RenderStrategy render_strategy) noexcept {
-            render_strategy_ = std::move(render_strategy);
+            render_strategy_ = render_strategy;
         }
     private:
         std::vector<Shape> shapes_;

@@ -32,7 +32,7 @@ namespace mpatterns::strategy::policy
     /* Concrete class 1 */
     class OpenGLStrategy {
     public:
-        std::uint64_t render(Shape shape) const noexcept { 
+        [[nodiscard]] std::uint64_t render(Shape shape) const noexcept { 
             return misc::work(shape.data, kOpenGLTag); 
         }
     };
@@ -40,7 +40,7 @@ namespace mpatterns::strategy::policy
     /* Concrete class 2 */
     class DirectXStrategy {
     public:
-        std::uint64_t render(Shape shape) const noexcept { 
+        [[nodiscard]] std::uint64_t render(Shape shape) const noexcept { 
             return misc::work(shape.data, kDirectXTag); 
         }
     };
@@ -48,7 +48,7 @@ namespace mpatterns::strategy::policy
     /* Concrete class 3 */
     class VulkanStrategy {
     public:
-        std::uint64_t render(Shape shape) const noexcept { 
+        [[nodiscard]] std::uint64_t render(Shape shape) const noexcept { 
             return misc::work(shape.data, kVulkanTag); 
         }
     };
@@ -94,11 +94,7 @@ namespace mpatterns::strategy::crtp
     template <typename Derived>
     class RenderStrategy {
     public:
-        RenderStrategy()  = default;
-
-        RenderStrategy(const RenderStrategy&)            = default;
         RenderStrategy& operator=(const RenderStrategy&) = default;
-        RenderStrategy(RenderStrategy&&)                 = default;
         RenderStrategy& operator=(RenderStrategy&&)      = default;
 
         [[nodiscard]] std::uint64_t render(Shape shape) const noexcept {
@@ -106,12 +102,17 @@ namespace mpatterns::strategy::crtp
         }
     protected:
         ~RenderStrategy() = default;
+        friend Derived;
+    private:
+        RenderStrategy()                      = default;
+        RenderStrategy(const RenderStrategy&) = default;
+        RenderStrategy(RenderStrategy&&)      = default;
     };
 
     /* Concrete class 1 */
     class OpenGLStrategy : public RenderStrategy<OpenGLStrategy> {
     public:
-        std::uint64_t render_impl(Shape shape) const noexcept { 
+        [[nodiscard]] std::uint64_t render_impl(Shape shape) const noexcept { 
             return misc::work(shape.data, kOpenGLTag); 
         }
     };
@@ -119,7 +120,7 @@ namespace mpatterns::strategy::crtp
     /* Concrete class 2 */
     class DirectXStrategy : public RenderStrategy<DirectXStrategy> {
     public:
-        std::uint64_t render_impl(Shape shape) const noexcept { 
+        [[nodiscard]] std::uint64_t render_impl(Shape shape) const noexcept { 
             return misc::work(shape.data, kDirectXTag); 
         }
     };
@@ -127,7 +128,7 @@ namespace mpatterns::strategy::crtp
     /* Concrete class 3 */
     class VulkanStrategy : public RenderStrategy<VulkanStrategy> {
     public:
-        std::uint64_t render_impl(Shape shape) const noexcept { 
+        [[nodiscard]] std::uint64_t render_impl(Shape shape) const noexcept { 
             return misc::work(shape.data, kVulkanTag); 
         }
     };
@@ -184,7 +185,7 @@ namespace mpatterns::strategy::deducing_this
     /* Concrete class 1 */
     class OpenGLStrategy : public RenderStrategy {
     public:
-        std::uint64_t render_impl(Shape shape) const noexcept { 
+        [[nodiscard]] std::uint64_t render_impl(Shape shape) const noexcept { 
             return misc::work(shape.data, kOpenGLTag); 
         }
     };
@@ -192,7 +193,7 @@ namespace mpatterns::strategy::deducing_this
     /* Concrete class 2 */
     class DirectXStrategy : public RenderStrategy {
     public:
-        std::uint64_t render_impl(Shape shape) const noexcept { 
+        [[nodiscard]] std::uint64_t render_impl(Shape shape) const noexcept { 
             return misc::work(shape.data, kDirectXTag); 
         }
     };
@@ -200,7 +201,7 @@ namespace mpatterns::strategy::deducing_this
     /* Concrete class 3 */
     class VulkanStrategy : public RenderStrategy {
     public:
-        std::uint64_t render_impl(Shape shape) const noexcept { 
+        [[nodiscard]] std::uint64_t render_impl(Shape shape) const noexcept { 
             return misc::work(shape.data, kVulkanTag); 
         }
     };

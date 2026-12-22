@@ -14,6 +14,7 @@
 #include "strategy_static.hpp"
 #include "strategy_functional.hpp"
 #include "strategy_closed_variant.hpp"
+#include "strategy_type_erasure.hpp"
 
 #include "misc/workload.hpp"
 
@@ -37,23 +38,25 @@ namespace mpatterns::strategy
             }
             return acc;
         }
-
-        /* Configuration for Strategy test suite */
-        class StrategyTest : public testing::Test {
-        protected:
-            StrategyTest() : shapes_{ 1, 2, 3, 4, 5 } {}
-            std::vector<Shape> shapes_;
-        };
-
-        class StrategyDynamicTest : public StrategyTest {};
-        class StrategyPolicyTest : public StrategyTest {};
-        class StrategyCRTPTest : public StrategyTest {};
-        class StrategyDeducingThisTest : public StrategyTest {};
-        class StrategyFunctionalTest : public StrategyTest {};
-        class StrategyClosedVariantTest : public StrategyTest {};
     } // namespace
 
-    
+    // NOLINTBEGIN(misc-use-internal-linkage)
+    /* Configuration for Strategy test suite */
+    class StrategyTest : public testing::Test {
+    protected:
+        StrategyTest() : shapes_{ 1, 2, 3, 4, 5 } {}
+        std::vector<Shape> shapes_;
+    };
+
+    class StrategyDynamicTest : public StrategyTest {};
+    class StrategyPolicyTest : public StrategyTest {};
+    class StrategyCRTPTest : public StrategyTest {};
+    class StrategyDeducingThisTest : public StrategyTest {};
+    class StrategyFunctionalTest : public StrategyTest {};
+    class StrategyClosedVariantTest : public StrategyTest {};
+    class StrategyTypeErasureTest : public StrategyTest {};
+    // NOLINTEND(misc-use-internal-linkage)
+
     namespace dynamic
     {
         TEST_F(StrategyDynamicTest, OpenGLMatchesExpected) {
@@ -231,6 +234,49 @@ namespace mpatterns::strategy
         }
     } // namespace closed_variant
     
+    namespace type_erasure {
+        TEST_F(StrategyTypeErasureTest, OpenGLMatchesExpected) {
+            const GraphicsRenderer gr(shapes_, OpenGLStrategy());
+            EXPECT_EQ(gr.do_render(), expected(shapes_, kOpenGLTag));
+        }
+
+        TEST_F(StrategyTypeErasureTest, DirectXMatchesExpected) {
+            const GraphicsRenderer gr(shapes_, DirectXStrategy());
+            EXPECT_EQ(gr.do_render(), expected(shapes_, kDirectXTag));
+        }
+
+        TEST_F(StrategyTypeErasureTest, VulkanMatchesExpected) {
+            const GraphicsRenderer gr(shapes_, VulkanStrategy());
+            EXPECT_EQ(gr.do_render(), expected(shapes_, kVulkanTag));
+        }
+
+        TEST_F(StrategyTypeErasureTest, SwitchesStrategyAtRuntime) {
+            GraphicsRenderer gr(shapes_, OpenGLStrategy());
+            EXPECT_EQ(gr.do_render(), expected(shapes_, kOpenGLTag));
+            gr.change_strategy(DirectXStrategy());
+            EXPECT_EQ(gr.do_render(), expected(shapes_, kDirectXTag));
+        }
+
+        TEST_F(StrategyTypeErasureTest, ResultDoesNotChange) {
+            const GraphicsRenderer gr(shapes_, OpenGLStrategy());
+            auto fst = gr.do_render();
+            auto snd = gr.do_render();
+            EXPECT_EQ(fst, snd);
+        }
+        
+        TEST_F(StrategyTypeErasureTest, EasilyExtendableStrategyTypes) {
+            GraphicsRenderer gr(shapes_, OpenGLStrategy());
+            EXPECT_EQ(gr.do_render(), expected(shapes_, kOpenGLTag));
+            struct MetalStrategy { 
+                [[nodiscard]] std::uint64_t render(Shape s) const noexcept { 
+                    return misc::work(s.data, /*kMetalTag*/ 4); 
+                } 
+            };
+            gr.change_strategy(MetalStrategy());
+            EXPECT_EQ(gr.do_render(), expected(shapes_, /*kMetalTag*/ 4));
+            
+        }
+    } // namespace type_erasure
 
     TEST_F(StrategyTest, ResultOfDynamicSameAsStaticPolicy) {
         const dynamic::GraphicsRenderer dgr(shapes_, std::make_unique<dynamic::OpenGLStrategy>());
@@ -260,6 +306,12 @@ namespace mpatterns::strategy
         const dynamic::GraphicsRenderer dgr(shapes_, std::make_unique<dynamic::OpenGLStrategy>());
         const closed_variant::GraphicsRenderer fgr(shapes_, closed_variant::OpenGLStrategy());
         EXPECT_EQ(dgr.do_render(), fgr.do_render());
+    }
+
+    TEST_F(StrategyTest, ResultOfDynamicSameAsTypeErasure) {
+        const dynamic::GraphicsRenderer dgr(shapes_, std::make_unique<dynamic::OpenGLStrategy>());
+        const type_erasure::GraphicsRenderer tegr(shapes_, type_erasure::OpenGLStrategy());
+        EXPECT_EQ(dgr.do_render(), tegr.do_render());
     }
     
 } // namespace mpatterns::strategy

@@ -1,0 +1,25 @@
+---
+Language: Cpp
+BasedOnStyle: LLVM
+IndentWidth: 4
+BreakBeforeBraces: Attach
+PointerAlignment: Left
+ColumnLimit: 100
+UseTab: Never
+SpaceBeforeParens: ControlStatements
+AllowShortIfStatementsOnASingleLine: WithoutElse
+AllowShortFunctionsOnASingleLine: All
+SortIncludes: CaseInsensitive
+BreakConstructorInitializers: BeforeComma
+AlignTrailingComments: true
+NamespaceIndentation: None
+AccessModifierOffset: -4
+ReferenceAlignment: Pointer
+BreakBeforeBinaryOperators: NonAssignment
+BinPackParameters: false
+AlignConsecutiveAssignments: Consecutive
+AlignConsecutiveDeclarations: Consecutive
+SpacesInAngles: Never
+MaxEmptyLinesToKeep: 1
+InsertTrailingCommas: None
+...

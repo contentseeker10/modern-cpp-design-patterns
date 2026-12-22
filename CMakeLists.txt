@@ -41,6 +41,22 @@ else()
     add_compile_options(-Wall -Wextra -Wpedantic)
 endif()
 
+include_guard(GLOBAL)
+
+option(ENABLE_CLANG_TIDY "Run clang-tidy during compilation" OFF)
+
+if(ENABLE_CLANG_TIDY)
+    find_program(CLANG_TIDY_EXE NAMES clang-tidy)
+    if(CLANG_TIDY_EXE)
+        set(CMAKE_CXX_CLANG_TIDY "${CLANG_TIDY_EXE}")
+        if(MSVC)
+            list(APPEND CMAKE_CXX_CLANG_TIDY "--extra-arg=/EHsc")
+        endif()
+    else()
+        message(FATAL_ERROR "ENABLE_CLANG_TIDY is ON, but clang-tidy was not found")
+    endif()
+endif()
+
 # --- Add new pattern to build ---
 # Directory and files must already exist
 function(add_pattern category name)

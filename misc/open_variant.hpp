@@ -11,7 +11,6 @@
 #pragma once
 
 #include <concepts>
-#include <utility>
 #include <variant>
 
 namespace mpatterns::misc {
@@ -28,16 +27,16 @@ namespace mpatterns::misc {
     template <typename Variant, typename... NewTs>
     using extend_variant_t = extend_variant<Variant, NewTs...>::type;
 
-    /* Widens std::variant */
-    template <typename TargetVariant, typename SourceVariant>
-    [[nodiscard]] constexpr TargetVariant widen(SourceVariant&& source) {
-        return std::visit(
-            [](auto&& value) -> TargetVariant {
-                return TargetVariant{std::forward<decltype(value)>(value)};
-            },
-            std::forward<SourceVariant>(source)
-        );
-    }
+    // /* Widens std::variant */
+    // template <typename TargetVariant, typename SourceVariant>
+    // [[nodiscard]] constexpr TargetVariant widen(SourceVariant&& source) {
+    //     return std::visit(
+    //         [](auto&& value) -> TargetVariant {
+    //             return TargetVariant{std::forward<decltype(value)>(value)};
+    //         },
+    //         std::forward<SourceVariant>(source)
+    //     );
+    // }
 
     /* Checks correctenes of produced type */
     static_assert(std::same_as<

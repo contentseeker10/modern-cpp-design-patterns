@@ -74,12 +74,12 @@ namespace mpatterns::strategy::closed_variant
         // NOTE: If the visitor is not implemented for the current variant type - **compilation error**.
         // NOTE: But if during variant's inner type changing it throws - we get `std::bad_variant_access`.
         // NOTE: So **Closed variant** is the only approach where `do_render()` isn't marked `noexcept`.
-        [[nodiscard]] std::uint64_t do_render() const {
-            return std::visit([this](const auto& st) noexcept {
-                const RenderVisitor rv;
+        template <typename Visitor = RenderVisitor>
+        [[nodiscard]] std::uint64_t do_render(const Visitor& v = {}) const {
+            return std::visit([this, &v](const auto& st) noexcept {
                 std::uint64_t result {};
                 for (const auto& sh : shapes_) {
-                    result += rv(sh, st);
+                    result += v(sh, st);
                 }
                 return result;
             }, render_strategy_);

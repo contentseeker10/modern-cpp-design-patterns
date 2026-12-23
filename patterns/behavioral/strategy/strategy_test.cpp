@@ -235,6 +235,14 @@ namespace mpatterns::strategy
             auto snd = gr.do_render();
             EXPECT_EQ(fst, snd);
         }
+
+        TEST_F(StrategyClosedVariantTest, EasilyExtendableOperations) {
+            const auto custom_visitor = [](Shape s, const auto&) noexcept {
+                return misc::work(s.data, /*Custom tag*/ 5);
+            };
+            const GraphicsRenderer gr(shapes_, OpenGLStrategy());
+            EXPECT_EQ(gr.do_render(custom_visitor), expected(shapes_, 5));
+        }
     } // namespace closed_variant
     
     namespace type_erasure {
@@ -267,7 +275,7 @@ namespace mpatterns::strategy
             EXPECT_EQ(fst, snd);
         }
         
-        TEST_F(StrategyTypeErasureTest, EasilyExtendableStrategyTypes) {
+        TEST_F(StrategyTypeErasureTest, EasilyExtendableTypes) {
             GraphicsRenderer gr(shapes_, OpenGLStrategy());
             EXPECT_EQ(gr.do_render(), expected(shapes_, kOpenGLTag));
             struct MetalStrategy { 
@@ -311,7 +319,7 @@ namespace mpatterns::strategy
             EXPECT_EQ(fst, snd);
         }
 
-        TEST_F(StrategyOpenVariantTest, EasilyExtendableStrategyTypes) {
+        TEST_F(StrategyOpenVariantTest, EasilyExtendableTypes) {
             struct MetalStrategy {};
             const auto metal_visitor = [](Shape s, const MetalStrategy&) noexcept { 
                 return misc::work(s.data, /*kMetalTag*/ 4); 
@@ -321,7 +329,7 @@ namespace mpatterns::strategy
             EXPECT_EQ(gr.do_render(extended_visitor), expected(shapes_, /*kMetalTag*/ 4));
         }
 
-        TEST_F(StrategyOpenVariantTest, EasilyExtendableStrategyOperations) {
+        TEST_F(StrategyOpenVariantTest, EasilyExtendableOperations) {
             const auto custom_visitor = [](Shape s, const auto&) noexcept {
                 return misc::work(s.data, /*Custom tag*/ 5);
             };

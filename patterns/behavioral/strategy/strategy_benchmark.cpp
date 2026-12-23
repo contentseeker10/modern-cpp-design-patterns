@@ -13,6 +13,8 @@
 #include "strategy_dynamic.hpp"
 #include "strategy_static.hpp"
 #include "strategy_closed_variant.hpp"
+#include "strategy_open_variant.hpp"
+#include "strategy_type_erasure.hpp"
 #include "strategy_functional.hpp"
 
 #include <benchmark/state.h>
@@ -60,6 +62,22 @@ namespace mpatterns::strategy
                 case 0:  return closed_variant::OpenGLStrategy{};
                 case 1:  return closed_variant::DirectXStrategy{};
                 default: return closed_variant::VulkanStrategy{};
+            }
+        }
+
+        MPATTERNS_NOINLINE open_variant::RenderStrategy make_open_variant_strategy(std::size_t idx) {
+            switch (idx % 3) {
+                case 0:  return open_variant::OpenGLStrategy{};
+                case 1:  return open_variant::DirectXStrategy{};
+                default: return open_variant::VulkanStrategy{};
+            }
+        }
+
+        MPATTERNS_NOINLINE type_erasure::RenderStrategy make_type_erasure_strategy(std::size_t idx) {
+            switch (idx % 3) {
+                case 0:  return type_erasure::OpenGLStrategy{};
+                case 1:  return type_erasure::DirectXStrategy{};
+                default: return type_erasure::VulkanStrategy{};
             }
         }
 
@@ -128,6 +146,28 @@ namespace mpatterns::strategy
             state.SetItemsProcessed(state.iterations() * static_cast<std::int64_t>(kRenderShapeCount));
         }
 
+        void bm_render_open_variant(benchmark::State& state) {
+            open_variant::GraphicsRenderer gr(make_shapes(kRenderShapeCount), make_open_variant_strategy(0));
+            for (auto _ : state) {
+                auto* ptr = &gr;
+                benchmark::DoNotOptimize(ptr);
+                auto res = ptr->do_render();
+                benchmark::DoNotOptimize(res);
+            }
+            state.SetItemsProcessed(state.iterations() * static_cast<std::int64_t>(kRenderShapeCount));
+        }
+
+        void bm_render_type_erasure(benchmark::State& state) {
+            type_erasure::GraphicsRenderer gr(make_shapes(kRenderShapeCount), make_type_erasure_strategy(0));
+            for (auto _ : state) {
+                auto* ptr = &gr;
+                benchmark::DoNotOptimize(ptr);
+                auto res = ptr->do_render();
+                benchmark::DoNotOptimize(res);
+            }
+            state.SetItemsProcessed(state.iterations() * static_cast<std::int64_t>(kRenderShapeCount));
+        }
+
         void bm_render_functional(benchmark::State& state) {
             functional::GraphicsRenderer gr(make_shapes(kRenderShapeCount), make_functional_strategy(0));
             for (auto _ : state) {
@@ -161,6 +201,26 @@ namespace mpatterns::strategy
             }
         }
 
+        void bm_switch_open_variant(benchmark::State& state) {
+            open_variant::GraphicsRenderer gr(make_shapes(kSwitchShapeCount), make_open_variant_strategy(0));
+            std::size_t step = 1;
+            for (auto _ : state) {
+                gr.change_strategy(make_open_variant_strategy(step++));
+                auto res = gr.do_render();
+                benchmark::DoNotOptimize(res);
+            }
+        }
+
+        void bm_switch_type_erasure(benchmark::State& state) {
+            type_erasure::GraphicsRenderer gr(make_shapes(kSwitchShapeCount), make_type_erasure_strategy(0));
+            std::size_t step = 1;
+            for (auto _ : state) {
+                gr.change_strategy(make_type_erasure_strategy(step++));
+                auto res = gr.do_render();
+                benchmark::DoNotOptimize(res);
+            }
+        }
+
         void bm_switch_functional(benchmark::State& state) {
             functional::GraphicsRenderer gr(make_shapes(kSwitchShapeCount), make_functional_strategy(0));
             std::size_t step = 1;
@@ -177,10 +237,14 @@ namespace mpatterns::strategy
         BENCHMARK(bm_render_static_crtp);
         BENCHMARK(bm_render_static_deducing_this);
         BENCHMARK(bm_render_closed_variant);
+        BENCHMARK(bm_render_open_variant);
+        BENCHMARK(bm_render_type_erasure);
         BENCHMARK(bm_render_functional);
 
         BENCHMARK(bm_switch_dynamic);
         BENCHMARK(bm_switch_closed_variant);
+        BENCHMARK(bm_switch_open_variant);
+        BENCHMARK(bm_switch_type_erasure);
         BENCHMARK(bm_switch_functional);
         // NOLINTEND(bugprone-throwing-static-initialization)
     } // namespace
